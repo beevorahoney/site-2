@@ -49,7 +49,7 @@ html,body{background:#e4f0bf}
   --deep:#0b3a23; --leaf:#12693c; --blossom:#ffcf24; --honey:#a45a00; --gold:#f8d985; --paper:#fffffb; --mist:#eaf7d3; --sun:#fff0b3;
   --ink:#10291b; --soft:#3e5447; --line:#d5e5c4; --on:#f8fcee; --on-soft:#cfe3cf; --bg:#e4f0bf;
   --serif:"Young Serif",Georgia,serif; --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --gut:clamp(20px,4.4vw,72px); --gap:clamp(76px,10vw,150px);
+  --gut:clamp(20px,4.4vw,72px); --gap:clamp(76px,10vw,170px); --edge:max(var(--gut),(100vw - 1320px)/2);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%}
@@ -99,108 +99,120 @@ header .r{display:flex;gap:.4rem;align-items:center}
 @media (min-aspect-ratio:95/100){.say.low{top:auto;bottom:8vh;transform:none;--w:min(29vw,440px,66vw - 40vh - var(--gut))}.say.low h2{font-size:min(clamp(2.2rem,3.8vw,3.7rem),var(--w)/6.4)}}   /* the comb narrows downwards, so these words sit low */
 
 /* ---------- order: a sheet that slides up over the finished jar (the last 100svh of #film) ---------- */
-#packs{position:relative;z-index:1;margin-top:-100svh;background:var(--paper);border-radius:36px 36px 0 0;padding:clamp(56px,7vw,110px) 0 var(--gap)}
-.order{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(1.5rem,4vw,4rem);align-items:center}
-.turn{text-align:center}
-.turn canvas{box-shadow:0 26px 60px rgba(176,116,0,.24);width:100%;max-width:560px;margin-inline:auto;height:auto;cursor:grab;touch-action:pan-y;border-radius:32px;background:var(--gold) url(turn-first.webp) center/cover}
-.turn canvas:active{cursor:grabbing}
-.turn label{margin-top:1.1rem;display:inline-grid;gap:.5rem;font-weight:600;font-size:.95rem}
+#packs{position:relative;z-index:1;margin-top:-100svh;background:var(--paper);border-radius:36px 36px 0 0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.turn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(56px,6vw,96px) 0 clamp(28px,3vw,48px);background:radial-gradient(70% 60% at 50% 48%,#fbfdec,#e4f0bf)}
+.plinth{position:relative;width:min(84%,68svh,640px);aspect-ratio:1200/1281}      /* jar and wood were rendered by the same camera, so they stand together exactly */
+.plinth img{position:absolute;left:0;top:65.65%;width:100%;height:auto}
+.plinth .j{position:absolute;inset:0;transform-origin:50% 79.6%;transition:transform .8s cubic-bezier(.3,1.25,.4,1)}
+.plinth .j::before{content:"";position:absolute;left:14%;right:12%;top:76.5%;height:7.4%;background:radial-gradient(closest-side,rgba(96,42,0,.62),rgba(150,72,0,.3) 62%,transparent)}
+.plinth canvas{background:url(jar-first.webp) center/100% 100%;position:absolute;left:20%;top:0;width:60%;height:auto;cursor:grab;touch-action:pan-y}
+.plinth canvas:active{cursor:grabbing}
+#packs:has([value="400 g"]:checked) .j{transform:scale(.76)}#packs:has([value="800 g"]:checked) .j{transform:scale(.9)}
+.turn label{display:inline-grid;gap:.3rem;justify-items:center;font-weight:600;font-size:.95rem}
 input[type=range]{-webkit-appearance:none;appearance:none;width:220px;height:32px;background:none;cursor:grab}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:rgba(16,40,28,.28)}
-input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:rgba(16,40,28,.28)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--deep)}
-input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:var(--deep)}
-.buy h2{font-size:clamp(1.9rem,3.3vw,3rem)}
-.buy>p{margin:.9rem 0 1.8rem;color:var(--soft);max-width:34rem}
-form{display:grid;gap:1.15rem}
-fieldset{border:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:rgba(16,40,28,.35)}
+input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:rgba(16,40,28,.35)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10.5px;border-radius:50%;background:var(--deep)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--deep)}
+.buy{align-self:center;padding:clamp(56px,6vw,96px) var(--edge) clamp(56px,6vw,96px) clamp(2rem,5vw,6rem)}
+.buy h2{font-size:clamp(2.3rem,4.1vw,4rem)}
+.buy>p{margin:1.1rem 0 2.2rem;color:var(--soft);max-width:34rem}
+form{display:grid;gap:1.3rem}
+fieldset{border:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
 legend{font-weight:600;margin-bottom:.6rem}
 .size{position:relative;display:block;cursor:pointer}
 .size input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.size span{display:flex;flex-direction:column;align-items:center;text-align:center;height:100%;padding:1rem .8rem 1.1rem;border-radius:22px;background:linear-gradient(#fff7d6,#ffeaa0);box-shadow:inset 0 0 0 1px rgba(190,140,0,.16);transition:background .25s,box-shadow .25s,transform .25s}
-.size img{height:clamp(84px,9.4vw,136px);width:auto;object-fit:contain;transform:scale(var(--k));transform-origin:50% 100%;margin-bottom:.8rem;filter:drop-shadow(0 8px 8px rgba(140,80,0,.28));transition:transform .35s}
-.size b{display:block;font:400 clamp(1.35rem,2vw,1.8rem)/1.1 var(--serif);color:var(--deep);margin-bottom:.3rem;white-space:nowrap}
-.size small{display:block;font-size:.88rem;line-height:1.35;color:#4a4a22}
-.size:hover img{transform:scale(var(--k)) translateY(-5px)}
-.size input:checked+span{background:linear-gradient(#ffe07a,var(--blossom));box-shadow:inset 0 0 0 3px var(--leaf),0 14px 30px rgba(196,140,0,.28)}
-.size span::after{content:"";position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E") center/20px;transform:scale(0);transition:transform .25s}
-.size input:checked+span::after{transform:scale(1)}
+.size span{display:block;height:100%;padding:1.05rem 1.1rem 1.15rem;border-radius:16px;box-shadow:inset 0 0 0 1px #b9c9b0;transition:background .3s,box-shadow .3s}
+.size b{display:block;font:400 clamp(1.5rem,2.3vw,2.2rem)/1.1 var(--serif);color:var(--deep);margin-bottom:.35rem;white-space:nowrap;letter-spacing:-.02em}
+.size small{display:block;font-size:.9rem;line-height:1.35;color:var(--soft)}
+.size:hover span{box-shadow:inset 0 0 0 1px var(--leaf)}
+.size input:checked+span{background:var(--blossom);box-shadow:inset 0 0 0 2px var(--deep)}.size input:checked+span small{color:#3b3a10}
 .size input:focus-visible+span{outline:3px solid var(--honey);outline-offset:3px}
 .row{display:grid;grid-template-columns:1fr 1fr 6rem;gap:.8rem}
 label.f{display:grid;gap:.35rem;font-weight:600;font-size:.95rem}
 label.f em{font-style:normal;font-weight:400;color:var(--soft)}
-.f input,.f textarea{width:100%;min-width:0;min-height:50px;padding:.7rem .95rem;border:1px solid #8d9d8e;border-radius:12px;background:#fff;color:var(--ink);font:400 1rem var(--sans)}
+.f input,.f textarea{width:100%;min-width:0;min-height:52px;padding:.7rem 1rem;border:1px solid #8d9d8e;border-radius:14px;background:#fff;color:var(--ink);font:400 1rem var(--sans);transition:border-color .2s}
 .f textarea{resize:vertical}
+.f input:hover,.f textarea:hover{border-color:var(--leaf)}
 .f input:focus,.f textarea:focus{outline:3px solid var(--honey);outline-offset:0;border-color:transparent}
-form .btn{justify-self:start;min-height:60px;padding-inline:2.2rem;background:var(--leaf);font-size:1.08rem;box-shadow:0 14px 28px rgba(18,105,60,.28)}form .btn:hover{background:var(--deep)}
+form .btn{justify-self:start;min-height:60px;padding-inline:2.2rem;background:var(--leaf);font-size:1.08rem}form .btn:hover{background:var(--deep)}
 
-#purity{background:linear-gradient(170deg,#ffe05a,var(--blossom) 55%,#ffbd12);color:var(--deep);padding:var(--gap) 0}
-#purity p.q{font-size:1.2rem;font-weight:600}
-#purity h2{font-size:clamp(3.3rem,13.2vw,12.6rem);line-height:.9;letter-spacing:-.045em;margin:.18em 0 .3em -.04em}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2vw,1.7rem)}
-.three>div{background:var(--paper);border-radius:28px;overflow:hidden;box-shadow:0 22px 46px rgba(150,96,0,.22)}
-.three img,.pic img{width:100%;aspect-ratio:5/4;height:auto;object-fit:cover;object-position:50% 78%}
-.three h3{font-size:1.55rem;margin:1.2rem 1.5rem .4rem}
-.three p{margin:0 1.5rem 1.5rem}
-.three a{font-weight:700;color:var(--leaf);text-underline-offset:4px}
+/* ---------- purity: one drop of honey fills the screen ---------- */
+#purity,#origin{scroll-margin-top:-96px}      /* these fill the whole screen */
+#purity{position:relative;display:grid;min-height:max(100svh,700px);background:#f9d971;color:var(--deep);overflow:hidden}
+#purity picture,#origin picture{display:contents}
+#purity img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 0}
+#purity .wrap{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:3rem;padding:clamp(120px,17vh,190px) 0 clamp(34px,5vh,60px)}
+#purity .q{font-size:clamp(1.06rem,1.3vw,1.28rem);font-weight:500;max-width:22rem}
+#purity h2{font-size:clamp(3.2rem,min(8vw,15vh),9rem);line-height:.92;letter-spacing:-.045em;margin:.22em 0 0 -.04em;max-width:6.2em}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(1.6rem,4vw,4.5rem)}
+.three>div{border-top:1.5px solid var(--deep);padding-top:1.1rem}
+.three h3{font-size:clamp(1.35rem,1.9vw,1.8rem);margin-bottom:.35rem}
+.three p{color:#26352b;max-width:24rem}
+.three a{font-weight:700;color:var(--deep);text-underline-offset:4px}
 
-/* ---------- the tree: one HD frame of the film, shown at or below its real size ---------- */
-#origin{position:relative;background:var(--bg);overflow:hidden;display:grid;min-height:min(56.25vw,1000px);align-items:center;padding:44px 0 130px}
-#origin>img{position:absolute;right:0;top:0;height:100%;width:100%;object-fit:cover;object-position:100% 50%}
+/* ---------- the tree ---------- */
+#origin{position:relative;background:#e6f3bf;overflow:hidden;display:grid;min-height:min(100svh,56.25vw,1080px);align-items:center;padding:110px 0 80px}
+#origin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%}
 #origin .wrap{position:relative}
-#origin .tx{width:min(37vw,520px)}
-.hi{font:400 clamp(6rem,14vw,14rem)/1.05 "Tiro Devanagari Hindi","Nirmala UI",serif;color:var(--leaf);margin-left:-.03em}
-#origin h2{font-size:clamp(1.9rem,3.3vw,3rem);margin:.1em 0 .6em}
+#origin .tx{margin-left:calc(67.5vw - var(--edge));width:min(32.5vw - var(--gut),480px)}      /* the flowers end at 65% of the picture */
+.hi{font:400 clamp(5rem,10.5vw,12rem)/1.05 "Tiro Devanagari Hindi","Nirmala UI",serif;color:var(--leaf);margin-left:-.03em}
+#origin h2{font-size:clamp(1.9rem,3vw,3rem);margin:.1em 0 .6em}
 #origin p{color:#26352b}#origin p+p{margin-top:1rem}
 
-#apiary{background:var(--mist);padding:var(--gap) 0}
-#apiary .top{display:grid;grid-template-columns:1.4fr 1fr;gap:1.4rem clamp(2rem,6vw,6rem);align-items:end;margin-bottom:clamp(1.8rem,3.4vw,3rem)}
+/* ---------- the farm: an album, every photo whole and never larger than it was taken ---------- */
+#apiary{background:var(--paper);padding:var(--gap) 0}
+#apiary .top{display:grid;grid-template-columns:1.5fr 1fr;gap:1.4rem clamp(2rem,6vw,6rem);align-items:end;margin-bottom:clamp(1.8rem,3.4vw,3.4rem)}
+#apiary .top h2{font-size:clamp(2.5rem,5.6vw,5.6rem)}
 #apiary .top p{color:var(--soft)}
-.g{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(14px,1.6vw,24px)}
-.g figure{grid-column:span 4;display:flex;flex-direction:column}.g button{flex:1}.g figure:nth-child(1){grid-column:span 8}
-.g button{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in;border-radius:26px;overflow:hidden;box-shadow:0 16px 36px rgba(40,84,20,.18)}
-.g img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;filter:brightness(1.07) saturate(1.12);transition:transform .6s cubic-bezier(.2,.7,.2,1)}.g figure:nth-child(-n+2) img{aspect-ratio:auto;height:100%}.g figure:nth-child(2) button{position:relative}.g figure:nth-child(2) img{position:absolute;inset:0}
-.g button:hover img{transform:scale(1.05)}
-figcaption{padding:.8rem .3rem 0;font-size:1rem;font-weight:500;line-height:1.4;color:var(--ink)}
+.g{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(2.2rem,4vw,4.2rem) clamp(16px,2.4vw,36px)}
+.g figure{grid-column:span 4}.g figure:nth-child(1){grid-column:1/-1}
+.g figure:nth-child(3){margin-top:clamp(2rem,7vw,7rem)}.g figure:nth-child(5){grid-column:5/-1}
+.g button{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in;border-radius:10px;overflow:hidden}
+.g img{width:100%;height:auto;filter:brightness(1.05) saturate(1.08)}.g figure:nth-child(1) img{aspect-ratio:16/8.6;object-fit:cover}
+figcaption{padding:.9rem 0 0;font-size:1rem;line-height:1.4;color:var(--soft)}
 dialog{margin:auto;border:0;padding:0;background:none;max-width:none;max-height:none}
 dialog::backdrop{background:rgba(8,20,14,.93)}
 dialog img{max-width:94vw;max-height:88vh;border-radius:12px}
 dialog button{position:fixed;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:var(--paper);color:var(--deep);font-size:1.7rem;line-height:1;cursor:pointer}
 
-#uses{background:linear-gradient(#fff7cf,#ffe48a);padding:var(--gap) 0}
-#uses h2{font-size:clamp(2rem,4vw,3.6rem)}
-.day{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(.9rem,1.6vw,1.5rem);margin:clamp(1.6rem,3vw,2.6rem) 0 clamp(1.4rem,3vw,2.6rem)}
-.day li{background:var(--paper);border-radius:28px;padding:clamp(1.2rem,2vw,1.8rem);box-shadow:0 18px 40px rgba(168,116,0,.16)}
-.day svg{width:88px;height:88px;margin:0 0 1.1rem -6px}
-.day h3{font-size:1.45rem;margin-bottom:.45rem}
-.day p{color:var(--soft)}
-.old{display:grid;grid-template-columns:1fr 1.15fr;border-radius:36px;overflow:hidden;background:var(--leaf);color:var(--on);box-shadow:0 26px 60px rgba(120,84,0,.24)}
-.old .pic{min-height:100%;position:relative;overflow:hidden}.old .pic img{position:absolute;inset:0;height:100%;aspect-ratio:auto}
-.old .tx{padding:clamp(1.8rem,4.4vw,4.2rem)}
-#uses .old h2{color:var(--on);font-size:clamp(1.9rem,3.2vw,3rem);margin-bottom:1.4rem}
-.old li{padding:.85rem 0}
-.old h3{color:var(--blossom);margin-bottom:.25rem}
+/* ---------- four ways to have it: one long table, words lie on the wood ---------- */
+#uses{background:#f9de86}
+#uses>.wrap{padding-top:var(--gap)}
+#uses h2{font-size:clamp(2.5rem,5.6vw,5.6rem);position:relative;z-index:1}
+.bar{overflow-x:auto;scrollbar-width:none;background:linear-gradient(#f9de86 50%,#fbd39b 50%)}.bar::-webkit-scrollbar{display:none}
+.bar>div{width:100%}
+.bar img{width:100%;height:auto}
+.day{display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:clamp(2.6rem,5vw,5rem);background:#fbd39b}
+.day li{padding:0 clamp(1rem,2.2vw,2.6rem);text-align:center}
+.day h3{font-size:clamp(1.4rem,2vw,2rem);margin-bottom:.45rem}
+.day p{color:#3a3320;max-width:19rem;margin-inline:auto;text-wrap:balance}
+.old{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--deep);color:var(--on)}
+.old .pic{position:relative;overflow:hidden;min-height:100%}.old .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.old .tx{padding:clamp(64px,8vw,130px) clamp(2rem,5vw,6rem) clamp(64px,8vw,130px) var(--edge)}
+#uses .old h2{color:var(--on);font-size:clamp(2.2rem,4.1vw,4rem);margin-bottom:1.1em}
+.old li{padding:1.15rem 0;border-top:1px solid rgba(248,252,238,.26)}
+.old h3{color:var(--blossom);font-size:1.45rem;margin-bottom:.3rem}
 .old li p{color:#e3f2e3}
-.warn{margin-top:clamp(1.4rem,3vw,2.6rem);background:var(--paper);border-radius:28px;padding:clamp(1.4rem,3vw,2.2rem);display:grid;grid-template-columns:auto 1fr;gap:.6rem clamp(1.5rem,4vw,4rem);align-items:baseline}
+.warn{margin-top:1.2rem;padding-top:1.5rem;border-top:1px solid rgba(248,252,238,.26);font-size:.95rem;color:var(--on-soft)}
+#uses .warn h3{font:600 1rem var(--sans);letter-spacing:0;color:var(--on);margin-bottom:.3rem}
 
-#faq{background:var(--paper);padding:var(--gap) 0}
-.know{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(2.5rem,7vw,7rem);align-items:start}
-.know h2{font-size:clamp(1.9rem,3.5vw,3rem);margin-bottom:1.6rem}
-details{background:var(--mist);border-radius:20px;margin-bottom:.75rem;transition:background .25s}
-details:hover{background:#e0f2c1}details[open]{background:var(--sun)}
-summary{list-style:none;cursor:pointer;position:relative;padding:1.2rem 4.2rem 1.2rem 1.4rem;font-weight:600;font-size:1.08rem;border-radius:20px}
+#faq{background:var(--paper);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+#faq h2{font-size:clamp(2.2rem,4.1vw,4rem);margin-bottom:1.1rem}
+.ask{padding:var(--gap) clamp(2rem,6vw,7rem) var(--gap) var(--edge)}
+details{border-bottom:1px solid #c4d3ba}details:first-of-type{border-top:1px solid #c4d3ba}
+summary{list-style:none;cursor:pointer;position:relative;padding:1.35rem 3.4rem 1.35rem 0;font:400 clamp(1.16rem,1.5vw,1.42rem)/1.3 var(--serif);color:var(--deep);transition:color .2s}
+summary:hover{color:var(--leaf)}
 summary::-webkit-details-marker{display:none}
-summary::before{content:"";position:absolute;right:14px;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:var(--blossom)}
-summary::after{content:"";position:absolute;right:27.5px;top:50%;width:9px;height:9px;margin-top:-7px;border:solid var(--deep);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .25s}
-details[open] summary::after{transform:translateY(4px) rotate(225deg)}
-details p{padding:0 1.6rem 1.4rem 1.4rem;color:#35493c}
+summary::before,summary::after{content:"";position:absolute;right:6px;top:50%;width:20px;height:2px;margin-top:-1px;background:currentColor;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+summary::after{transform:rotate(90deg)}details[open] summary::after{transform:none}
+details p{padding:0 3.4rem 1.6rem 0;color:#35493c;max-width:42rem}
 details a{color:var(--leaf);font-weight:700}
-#nutrition{position:relative;background:linear-gradient(165deg,#ffe16a,var(--blossom));border-radius:32px;padding:clamp(1.5rem,2.6vw,2.4rem);box-shadow:0 24px 54px rgba(180,124,0,.24)}
-#nutrition h2{max-width:60%;margin-bottom:.9rem}
-#nutrition img{position:absolute;right:clamp(14px,2.4vw,34px);top:-46px;width:clamp(104px,10.5vw,150px);height:auto;filter:drop-shadow(0 16px 16px rgba(130,76,0,.36))}
+@supports (interpolate-size:allow-keywords){:root{interpolate-size:allow-keywords}details::details-content{height:0;overflow:clip;transition:height .4s cubic-bezier(.2,.8,.2,1),content-visibility .4s allow-discrete}details[open]::details-content{height:auto}}
+#nutrition{padding:var(--gap) var(--edge) var(--gap) clamp(2rem,4vw,4.5rem);background:linear-gradient(165deg,#ffe788,var(--blossom))}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-caption{text-align:left;padding-bottom:1.3rem;max-width:58%}
-th,td{padding:.6rem 0;border-top:1px solid rgba(11,58,35,.2);text-align:left;font-weight:500}
+caption{text-align:left;padding-bottom:1.6rem}
+th,td{padding:.82rem 0;border-top:1px solid rgba(11,58,35,.28);text-align:left;font-weight:500}
 td{text-align:right;font-weight:700}
 
 footer{background:linear-gradient(#12693c,#0b3a23);color:var(--on-soft);padding:clamp(56px,7vw,100px) 0 calc(30px + env(safe-area-inset-bottom))}
@@ -214,7 +226,8 @@ footer{background:linear-gradient(#12693c,#0b3a23);color:var(--on-soft);padding:
 .end .logo{color:var(--on)}
 .old :focus-visible,footer :focus-visible{outline-color:var(--blossom)}
 
-@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){@keyframes settle{from{scale:1.16}to{scale:1}}.three img,.g img,.old .pic img{animation:settle linear both;animation-timeline:view();animation-range:entry 0% cover 55%}.three>div,.g button{contain:paint}}}
+/* photos settle into their frame as they come in; moved by the browser's own scroll, so it costs nothing */
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){@keyframes settle{from{transform:scale(1.08)}to{transform:none}}.g img{animation:settle linear both;animation-timeline:view();animation-range:entry 0% cover 50%}.g button{contain:paint}}}
 
 @media (max-width:1000px){
   /* the menu: a bright full page of HD picture tiles */
@@ -232,7 +245,6 @@ footer{background:linear-gradient(#12693c,#0b3a23);color:var(--on-soft);padding:
   nav ul.open+.go{visibility:visible;opacity:1;transform:none;transition-delay:.35s}
   html.locked,html.locked body{overflow:hidden}
   .menu{display:block}
-  .day{grid-template-columns:1fr 1fr}
 }
 @media (max-aspect-ratio:95/100){                     /* tall screens: words sit under the picture, on a mist of its own background */
   #film{height:920svh}
@@ -246,41 +258,48 @@ footer{background:linear-gradient(#12693c,#0b3a23);color:var(--on-soft);padding:
 }
 @media (max-aspect-ratio:95/100) and (min-width:600px){.say h2{font-size:min(2.7rem,5.7vw);white-space:nowrap}
 }
-@media (max-width:820px){.three{grid-template-columns:1fr}.three>div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:.4rem}.three img{grid-row:1/-1}.three h3{grid-row:2;margin-top:0}.three p{grid-row:3;margin-bottom:0}}
 @media (max-width:860px){
-  .order,.old,.know,#apiary .top{grid-template-columns:1fr}.old .pic{height:70vw;min-height:0}
-  #packs{padding-top:24px;border-radius:28px 28px 0 0}.turn canvas{max-width:420px}
+  #packs,.old,#faq,#apiary .top{grid-template-columns:minmax(0,1fr)}
+  #packs{border-radius:28px 28px 0 0}.turn{padding:46px 0 18px}.plinth{width:min(82%,440px)}.buy{padding:40px var(--gut) 64px}
+  .old .pic{order:-1;height:78vw;min-height:0}.old .tx{padding:56px var(--gut) 60px}
+  .ask{padding:var(--gap) var(--gut) 56px}#nutrition{padding:60px var(--gut) 64px}
   .help{grid-template-columns:1fr 1fr}.help>:first-child{grid-column:1/-1}
-  .warn{grid-template-columns:1fr}
+  .bar>div{width:max(100%,328vw)}.bar{scroll-snap-type:x mandatory}.day li{scroll-snap-align:center;padding:0 1.6rem}
 }
+@media (max-width:860px) and (min-width:561px){.bar>div{width:200vw}}
+@media (max-aspect-ratio:1/1),(max-width:760px){                 /* narrow: the drop hangs above, the words stand below on the same wall */
+  #purity{display:block;min-height:0}
+  #purity img{position:static;height:auto;aspect-ratio:1080/1230;object-position:50% 0}
+  #purity .wrap{display:block;padding:0 0 64px;margin-top:-9vw}
+  #purity h2{font-size:clamp(3rem,15vw,8rem);max-width:none;margin-bottom:.5em}
+}
+@media (max-width:760px){.three{grid-template-columns:1fr;gap:1.5rem}}
 @media (min-aspect-ratio:95/100) and (max-height:520px){.say{top:calc(50% + 34px)}.say h1{font-size:3.5rem}.say p{margin-top:.8rem;line-height:1.45}.say .btn{margin-top:1.1rem}}
 @media (min-width:1001px){nav .go{display:none}}
 @media (max-width:1000px) and (max-height:560px){nav ul{grid-auto-rows:190px;padding-bottom:24px}nav .go{display:none}}
 @media (max-width:340px){header .btn svg{display:none}}
 @media (max-width:560px){
   header .in{gap:.4rem;padding:0 4px 0 10px}.logo{font-size:1.05rem;gap:.45rem}.logo svg{width:34px;height:34px}header .btn{padding:.5rem .95rem}
-  .three{margin-top:1.8rem}.three>div{display:block}.three h3{margin-top:1.2rem}.three p{margin-bottom:1.5rem}.three img{aspect-ratio:4/3}
-  fieldset{gap:.5rem}.size span{padding:.9rem .4rem .8rem;border-radius:18px}.size small{font-size:.8rem}.size b{font-size:1.25rem}
+  fieldset{gap:.5rem}.size span{padding:.85rem .7rem .8rem;border-radius:14px}.size small{font-size:.8rem}.size b{font-size:1.4rem}
   nav ul{grid-template-columns:1fr 1fr;gap:11px;padding-top:80px}nav li a,nav a[aria-current]{border-radius:22px;font-size:1.2rem}nav small{font-size:.82rem;padding:.2rem .85rem .7rem}nav b{padding:.6rem .85rem 0}
-  .day{grid-template-columns:1fr}.day li{display:grid;grid-template-columns:76px 1fr;column-gap:1rem;align-items:start}.day svg{width:76px;height:76px;margin:0;grid-row:span 2}.day h3{align-self:end}
   .row{grid-template-columns:1fr 6rem}.row .f:first-child{grid-column:1/-1}
   form .btn{justify-self:stretch}
   .help{grid-template-columns:1fr}
-  .g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--gut));padding:0 var(--gut) 34px;scrollbar-width:none}.g figure{flex:0 0 74vw;scroll-snap-align:center}.g figure:nth-child(n) img{position:static;aspect-ratio:4/5;height:auto}
+  .g{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--gut));padding:0 var(--gut) 10px;scrollbar-width:none}.g figure:nth-child(n){flex:0 0 76vw;margin-top:0;scroll-snap-align:center}.g figure:nth-child(n) img{aspect-ratio:3/4;object-fit:cover}
   header{inset:8px 10px auto}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:560px) and (max-height:620px){nav small{display:none}nav b{padding-bottom:.7rem}nav ul{grid-auto-rows:minmax(112px,1fr)}}
-@media (max-width:1160px){#origin{display:block;padding:0 0 64px}#origin>img{position:static;height:min(92vw,560px);width:100%;object-position:88% 42%}#origin .tx{width:auto;max-width:44rem;padding-top:10px}}
+@media (max-width:1000px){#origin{display:block;padding:0 0 64px}#origin img{position:static;height:auto;aspect-ratio:1080/1000}#origin .tx{width:auto;max-width:44rem;margin-left:0;padding-top:22px}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 64 64"><defs><clipPath id="bvBody"><ellipse cx="32" cy="35.5" rx="6.2" ry="8.6"/></clipPath></defs><rect width="64" height="64" rx="16" fill="#1f3f2c"/><path d="M32 11l17 9.8v19.6L32 50.2 15 40.4V20.8z" fill="none" stroke="#f0c15a" stroke-width="3" stroke-linejoin="round"/><g fill="#fff6dc" fill-opacity=".92" stroke="#f0c15a" stroke-width="1"><ellipse cx="25.6" cy="27.6" rx="6.4" ry="3.6" transform="rotate(-28 25.6 27.6)"/><ellipse cx="38.4" cy="27.6" rx="6.4" ry="3.6" transform="rotate(28 38.4 27.6)"/></g><ellipse cx="32" cy="35.5" rx="6.2" ry="8.6" fill="#f0c15a"/><g clip-path="url(#bvBody)" fill="#1f3f2c"><rect x="24" y="32" width="16" height="2.4"/><rect x="24" y="37" width="16" height="2.4"/><rect x="24" y="42" width="16" height="2.4"/></g><path d="M32 44v2.8" stroke="#f0c15a" stroke-width="1.6" stroke-linecap="round"/><circle cx="32" cy="24.6" r="3.6" fill="#f0c15a"/><path d="M30.6 21.6c-.8-1.8-2-2.6-3.2-2.8M33.4 21.6c.8-1.8 2-2.6 3.2-2.8" stroke="#f0c15a" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M32 11c-2.6-3.4-6.6-4.4-9.6-3.6 1.4 3.2 5.2 5.2 9.6 3.6zM32 11c2.6-3.4 6.6-4.4 9.6-3.6-1.4 3.2-5.2 5.2-9.6 3.6z" fill="#7fb069"/></symbol><symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 0 1 2.2 12C2.2 6.6 6.6 2.2 12 2.2S21.8 6.6 21.8 12 17.4 21.8 12 21.8zM12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/></symbol><symbol id="i-mug" viewBox="0 0 88 88"><circle cx="44" cy="46" r="38" fill="#ffe99a"/><path d="M33 26c-4-4 4-7 0-12M44 26c-4-4 4-7 0-12M55 26c-4-4 4-7 0-12" fill="none" stroke="#12693c" stroke-width="3" stroke-linecap="round"/><path d="M63 41h4a9 9 0 0 1 0 18h-5" fill="none" stroke="#12693c" stroke-width="5"/><path d="M22 34h42v26a12 12 0 0 1-12 12H34a12 12 0 0 1-12-12z" fill="#fff"/><path d="M22 42h42v18a12 12 0 0 1-12 12H34a12 12 0 0 1-12-12z" fill="#f59a12"/><path d="M22 34h42v26a12 12 0 0 1-12 12H34a12 12 0 0 1-12-12z" fill="none" stroke="#12693c" stroke-width="3" stroke-linejoin="round"/></symbol><symbol id="i-glass" viewBox="0 0 88 88"><circle cx="44" cy="46" r="38" fill="#d9f2a6"/><path d="M48 30l7-21h10" fill="none" stroke="#12693c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 28h34l-5 46H32z" fill="#fff"/><path d="M28 38h32l-4 36H32z" fill="#ffcf24"/><path d="M30.500 56l27.400-7-2 25H32z" fill="#f59a12"/><path d="M27 28h34l-5 46H32z" fill="none" stroke="#12693c" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="29" r="9" fill="#ffcf24" stroke="#12693c" stroke-width="3"/><path d="M26 22v14M19 29h14" stroke="#12693c" stroke-width="2"/></symbol><symbol id="i-pot" viewBox="0 0 88 88"><circle cx="44" cy="46" r="38" fill="#ffe99a"/><path d="M27 48c-8 0-9-11-16-11 1 11 5 21 17 23" fill="#fff" stroke="#12693c" stroke-width="3" stroke-linejoin="round"/><path d="M61 42c14-6 18 16 1 18" fill="none" stroke="#12693c" stroke-width="5" stroke-linecap="round"/><path d="M44 32c14 0 21 10 21 21 0 12-8 19-21 19s-21-7-21-19c0-11 7-21 21-21z" fill="#fff" stroke="#12693c" stroke-width="3"/><path d="M32 33c2-6 22-6 24 0z" fill="#f59a12" stroke="#12693c" stroke-width="3" stroke-linejoin="round"/><circle cx="44" cy="24" r="4" fill="#ffcf24" stroke="#12693c" stroke-width="3"/><path d="M35 60c0-12 8-16 19-16 0 12-7 18-19 16zM33 64c4-7 9-11 15-14" fill="#8fd14f" stroke="#12693c" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-bowl" viewBox="0 0 88 88"><circle cx="44" cy="46" r="38" fill="#d9f2a6"/><path d="M62 38l13-24" stroke="#12693c" stroke-width="5" stroke-linecap="round"/><path d="M20 44c2-12 12-14 17-10 5-7 17-6 20 1 7-2 11 3 11 9z" fill="#ffe99a" stroke="#12693c" stroke-width="3" stroke-linejoin="round"/><circle cx="36" cy="38" r="4" fill="#e6452f"/><circle cx="48" cy="35" r="4" fill="#5b5fc7"/><circle cx="57" cy="40" r="3.500" fill="#e6452f"/><path d="M15 44h58c0 17-10 28-22 28H37C25 72 15 61 15 44z" fill="#fff" stroke="#12693c" stroke-width="3" stroke-linejoin="round"/><path d="M17 50c5 5 9-3 14 2s8 8 12 1 9-3 13 0 9 2 14-3l1-5H16z" fill="#f59a12"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 64 64"><defs><clipPath id="bvBody"><ellipse cx="32" cy="35.5" rx="6.2" ry="8.6"/></clipPath></defs><rect width="64" height="64" rx="16" fill="#1f3f2c"/><path d="M32 11l17 9.8v19.6L32 50.2 15 40.4V20.8z" fill="none" stroke="#f0c15a" stroke-width="3" stroke-linejoin="round"/><g fill="#fff6dc" fill-opacity=".92" stroke="#f0c15a" stroke-width="1"><ellipse cx="25.6" cy="27.6" rx="6.4" ry="3.6" transform="rotate(-28 25.6 27.6)"/><ellipse cx="38.4" cy="27.6" rx="6.4" ry="3.6" transform="rotate(28 38.4 27.6)"/></g><ellipse cx="32" cy="35.5" rx="6.2" ry="8.6" fill="#f0c15a"/><g clip-path="url(#bvBody)" fill="#1f3f2c"><rect x="24" y="32" width="16" height="2.4"/><rect x="24" y="37" width="16" height="2.4"/><rect x="24" y="42" width="16" height="2.4"/></g><path d="M32 44v2.8" stroke="#f0c15a" stroke-width="1.6" stroke-linecap="round"/><circle cx="32" cy="24.6" r="3.6" fill="#f0c15a"/><path d="M30.6 21.6c-.8-1.8-2-2.6-3.2-2.8M33.4 21.6c.8-1.8 2-2.6 3.2-2.8" stroke="#f0c15a" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M32 11c-2.6-3.4-6.6-4.4-9.6-3.6 1.4 3.2 5.2 5.2 9.6 3.6zM32 11c2.6-3.4 6.6-4.4 9.6-3.6-1.4 3.2-5.2 5.2-9.6 3.6z" fill="#7fb069"/></symbol><symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 0 1 2.2 12C2.2 6.6 6.6 2.2 12 2.2S21.8 6.6 21.8 12 17.4 21.8 12 21.8zM12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/></symbol></svg>
 <a class="skip" href="#packs">Skip to the order form</a>
 <header>
   <div class="in">
     <a href="#top" class="logo" aria-label="Beevora, back to top"><svg aria-hidden="true"><use href="#mark"/></svg>BEEVORA</a>
-    <nav aria-label="Main"><ul id="menu"><li style="--i:0"><a href="#purity"><img src="drop-s.webp" alt="" loading="lazy"><b>Purity</b><small>One ingredient, nothing else</small></a></li><li style="--i:1"><a href="#packs"><img src="seal-s.webp" alt="" loading="lazy"><b>Packs</b><small>Choose 400 g, 800 g or 1000 g</small></a></li><li style="--i:2"><a href="#origin"><img src="bloom-s.webp" alt="" loading="lazy"><b>The tree</b><small>Kikar and its golden flowers</small></a></li><li style="--i:3"><a href="#apiary"><img src="beekeeper-farm-800.webp" alt="" loading="lazy" style="object-position:50% 16%"><b>Our apiary</b><small>Real photos from our farm</small></a></li><li style="--i:4"><a href="#uses"><img src="pour-s.webp" alt="" loading="lazy"><b>How to use</b><small>Easy ideas for every day</small></a></li><li style="--i:5"><a href="#faq"><img src="comb-s.webp" alt="" loading="lazy"><b>Questions</b><small>Clear answers before you order</small></a></li></ul><a class="btn go" data-wa="Hello, I would like to order Beevora Kikar Honey." href="#packs"><svg aria-hidden="true"><use href="#wa"/></svg>Order on WhatsApp</a></nav>
+    <nav aria-label="Main"><ul id="menu"><li style="--i:0"><a href="#purity"><img src="drop-s.webp" alt="" loading="lazy" decoding="async"><b>Purity</b><small>One ingredient, nothing else</small></a></li><li style="--i:1"><a href="#packs"><img src="jar-tile-s.webp" alt="" loading="lazy" decoding="async"><b>Packs</b><small>Choose 400 g, 800 g or 1000 g</small></a></li><li style="--i:2"><a href="#origin"><img src="flower-s.webp" alt="" loading="lazy" decoding="async"><b>The tree</b><small>Kikar and its golden flowers</small></a></li><li style="--i:3"><a href="#apiary"><img src="beekeeper-farm-800.webp" alt="" loading="lazy" decoding="async" style="object-position:50% 16%"><b>Our apiary</b><small>Real photos from our farm</small></a></li><li style="--i:4"><a href="#uses"><img src="bowl-s.webp" alt="" loading="lazy" decoding="async"><b>How to use</b><small>Easy ideas for every day</small></a></li><li style="--i:5"><a href="#faq"><img src="comb-s.webp" alt="" loading="lazy" decoding="async"><b>Questions</b><small>Clear answers before you order</small></a></li></ul><a class="btn go" data-wa="Hello, I would like to order Beevora Kikar Honey." href="#packs"><svg aria-hidden="true"><use href="#wa"/></svg>Order on WhatsApp</a></nav>
     <div class="r">
       <a class="btn" data-wa="Hello, I would like to order Beevora Kikar Honey." href="#packs" aria-label="Order on WhatsApp"><svg aria-hidden="true"><use href="#wa"/></svg><span>Order</span></a>
       <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
@@ -301,16 +320,15 @@ footer{background:linear-gradient(#12693c,#0b3a23);color:var(--on-soft);padding:
 </section>
 
 <section id="packs">
-  <div class="wrap order">
-    <div class="turn"><canvas id="tc" width="900" height="1080" role="img" aria-label="A jar of Beevora Kikar Honey that you can turn around"></canvas><label>Turn the jar<input id="tr" type="range" min="0" max="47" value="0"></label></div>
-    <div class="buy">
+  <div class="turn"><div class="plinth"><img src="wood.webp" width="1200" height="440" alt=""><div class="j"><canvas id="tc" width="720" height="1080" role="img" aria-label="A jar of Beevora Kikar Honey that you can turn around"></canvas></div></div><label>Turn the jar<input id="tr" type="range" min="0" max="47" value="0"></label></div>
+  <div class="buy">
       <h2>Three sizes, one purity</h2>
       <p>Fill this in and the message opens in WhatsApp, ready to send. We reply with the current price and delivery to your city.</p>
       <form id="form">
         <fieldset><legend>Pack size</legend>
-          <label class="size"><input type="radio" name="size" value="400 g"><span><img src="jar.webp" alt="" loading="lazy" style="--k:0.7"><b>400 g</b><small>Try it first</small></span></label>
-          <label class="size"><input type="radio" name="size" value="800 g" checked><span><img src="jar.webp" alt="" loading="lazy" style="--k:0.88"><b>800 g</b><small>Family pack, our most chosen size</small></span></label>
-          <label class="size"><input type="radio" name="size" value="1000 g"><span><img src="jar.webp" alt="" loading="lazy" style="--k:1"><b>1000 g</b><small>Best value for daily use</small></span></label>
+          <label class="size"><input type="radio" name="size" value="400 g"><span><b>400 g</b><small>Try it first</small></span></label>
+          <label class="size"><input type="radio" name="size" value="800 g" checked><span><b>800 g</b><small>Family pack, our most chosen size</small></span></label>
+          <label class="size"><input type="radio" name="size" value="1000 g"><span><b>1000 g</b><small>Best value for daily use</small></span></label>
         </fieldset>
         <div class="row">
           <label class="f">Name<input name="name" required autocomplete="name"></label>
@@ -320,25 +338,25 @@ footer{background:linear-gradient(#12693c,#0b3a23);color:var(--on-soft);padding:
         <label class="f"><span>Message <em>(optional)</em></span><textarea name="msg" rows="2"></textarea></label>
         <button class="btn" type="submit"><svg aria-hidden="true"><use href="#wa"/></svg>Send on WhatsApp</button>
       </form>
-    </div>
   </div>
 </section>
 
 <section id="purity">
+  <picture><source media="(max-aspect-ratio:1/1),(max-width:760px)" srcset="drop-phone.webp"><img src="drop.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Honey running down from the comb in one long drop"></picture>
   <div class="wrap">
-    <p class="q">Many honey labels list several ingredients. Ours lists one:</p>
-    <h2>Natural Kikar honey.</h2>
+    <div><p class="q">Many honey labels list several ingredients. Ours lists one:</p>
+    <h2>Natural Kikar honey.</h2></div>
     <div class="three">
-      <div><img src="drop.webp" width="1000" height="1000" loading="lazy" alt="Honey running down from the comb"><h3>No additives</h3><p>No sugar syrup, colour or flavour.</p></div>
-      <div><img src="comb.webp" width="1000" height="1000" loading="lazy" alt="A bee on open honeycomb"><h3>No preservatives</h3><p>Only filtered, to keep its original purity and nutrients.</p></div>
-      <div><img src="seal.webp" width="1000" height="1000" loading="lazy" alt="The sealed Beevora jar"><h3>Lab tested</h3><p><a data-wa="Hello, please share the lab test report for Beevora Kikar Honey." href="#packs">Ask for the test report</a> and we will send it on WhatsApp.</p></div>
+      <div><h3>No additives</h3><p>No sugar syrup, colour or flavour.</p></div>
+      <div><h3>No preservatives</h3><p>Only filtered, to keep its original purity and nutrients.</p></div>
+      <div><h3>Lab tested</h3><p><a data-wa="Hello, please share the lab test report for Beevora Kikar Honey." href="#packs">Ask for the test report</a> and we will send it on WhatsApp.</p></div>
     </div>
   
   </div>
 </section>
 
 <section id="origin">
-  <img src="kikar.webp" width="1920" height="1080" loading="lazy" alt="Kikar branch with thorns, feathery leaves and round yellow flowers">
+  <picture><source media="(max-width:1000px)" srcset="flower-phone.webp"><img src="flower.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Close view of round yellow Kikar flowers with thorns and feathery leaves"></picture>
   <div class="wrap"><div class="tx">
     <div class="hi" lang="hi">कीकर</div>
     <h2>The tree behind the taste</h2>
@@ -351,27 +369,23 @@ footer{background:linear-gradient(#12693c,#0b3a23);color:var(--on-soft);padding:
   <div class="wrap">
     <div class="top"><h2>From our own hives to your home</h2><p>Every jar of Beevora comes from our own hives at Shri Ganesh Apiaries and Honey Farm. These are real photos from the farm. Tap one to see it larger.</p></div>
     <div class="g">
-      <figure><button><img src="apiary-hives-800.webp" srcset="apiary-hives-800.webp 800w, apiary-hives.webp 1448w" sizes="(max-width:560px) 74vw, (max-width:1320px) 46vw, 640px" data-full="apiary-hives.webp" width="800" height="600" loading="lazy" style="object-position:50% 50%" alt="Rows of white bee boxes under green trees in an open field"></button><figcaption>Bee boxes set out among the trees in flowering season</figcaption></figure>
-      <figure><button><img src="beekeeper-farm-800.webp" srcset="beekeeper-farm-800.webp 800w, beekeeper-farm.webp 1086w" sizes="(max-width:560px) 74vw, (max-width:1320px) 46vw, 640px" data-full="beekeeper-farm.webp" width="800" height="1067" loading="lazy" style="object-position:60% 30%" alt="Our beekeeper in a bee veil holding a hive frame covered with bees"></button><figcaption>Our beekeeper checking a frame full of bees</figcaption></figure>
-      <figure><button><img src="harvest-farm-800.webp" srcset="harvest-farm-800.webp 800w, harvest-farm.webp 1086w" sizes="(max-width:560px) 74vw, (max-width:1320px) 46vw, 640px" data-full="harvest-farm.webp" width="800" height="1067" loading="lazy" style="object-position:50% 55%" alt="Our two beekeepers uncapping honeycomb frames beside a honey extractor"></button><figcaption>Harvest day: frames are uncapped under a net</figcaption></figure>
-      <figure><button><img src="apiary-colony-800.webp" srcset="apiary-colony-800.webp 800w, apiary-colony.webp 1086w" sizes="(max-width:560px) 74vw, (max-width:1320px) 46vw, 640px" data-full="apiary-colony.webp" width="800" height="1067" loading="lazy" style="object-position:50% 50%" alt="A dense cluster of honeybees inside a hive"></button><figcaption>A healthy colony clustered inside the hive</figcaption></figure>
-      <figure><button><img src="apiary-storage-800.webp" srcset="apiary-storage-800.webp 800w, apiary-storage.webp 1448w" sizes="(max-width:560px) 74vw, (max-width:1320px) 46vw, 640px" data-full="apiary-storage.webp" width="800" height="601" loading="lazy" style="object-position:50% 50%" alt="Rows of sealed white honey buckets stored in a clean room"></button><figcaption>Filtered honey resting in sealed food-grade containers</figcaption></figure>
+      <figure><button><img src="apiary-hives-800.webp" srcset="apiary-hives-800.webp 800w, apiary-hives.webp 1448w" sizes="(max-width:560px) 102vw, min(92vw, 1320px)" data-full="apiary-hives.webp" width="800" height="600" loading="lazy" decoding="async" style="object-position:50% 50%" alt="Rows of white bee boxes under green trees in an open field"></button><figcaption>Bee boxes set out among the trees in flowering season</figcaption></figure>
+      <figure><button><img src="beekeeper-farm-800.webp" srcset="beekeeper-farm-800.webp 800w, beekeeper-farm.webp 1086w" sizes="(max-width:560px) 76vw, min(30vw, 430px)" data-full="beekeeper-farm.webp" width="800" height="1067" loading="lazy" decoding="async" style="object-position:60% 30%" alt="Our beekeeper in a bee veil holding a hive frame covered with bees"></button><figcaption>Our beekeeper checking a frame full of bees</figcaption></figure>
+      <figure><button><img src="harvest-farm-800.webp" srcset="harvest-farm-800.webp 800w, harvest-farm.webp 1086w" sizes="(max-width:560px) 76vw, min(30vw, 430px)" data-full="harvest-farm.webp" width="800" height="1067" loading="lazy" decoding="async" style="object-position:50% 55%" alt="Our two beekeepers uncapping honeycomb frames beside a honey extractor"></button><figcaption>Harvest day: frames are uncapped under a net</figcaption></figure>
+      <figure><button><img src="apiary-colony-800.webp" srcset="apiary-colony-800.webp 800w, apiary-colony.webp 1086w" sizes="(max-width:560px) 76vw, min(30vw, 430px)" data-full="apiary-colony.webp" width="800" height="1067" loading="lazy" decoding="async" style="object-position:50% 50%" alt="A dense cluster of honeybees inside a hive"></button><figcaption>A healthy colony clustered inside the hive</figcaption></figure>
+      <figure><button><img src="apiary-storage-800.webp" srcset="apiary-storage-800.webp 800w, apiary-storage.webp 1448w" sizes="(max-width:560px) 102vw, min(76vw, 1080px)" data-full="apiary-storage.webp" width="800" height="601" loading="lazy" decoding="async" style="object-position:50% 50%" alt="Rows of sealed white honey buckets stored in a clean room"></button><figcaption>Filtered honey resting in sealed food-grade containers</figcaption></figure>
     </div>
   </div>
 </section>
 
 <section id="uses">
-  <div class="wrap">
-    <h2>Part of your daily routine</h2>
-    <ul class="day"><li><svg aria-hidden="true"><use href="#i-mug"/></svg><h3>With warm water</h3><p>Start your day with a spoon of honey in warm water for natural energy and mild cough comfort.</p></li><li><svg aria-hidden="true"><use href="#i-glass"/></svg><h3>In smoothies</h3><p>Add to smoothies for natural sweetness, nutrients and energy.</p></li><li><svg aria-hidden="true"><use href="#i-pot"/></svg><h3>With herbal tea</h3><p>Enhance the taste and benefits of your herbal teas.</p></li><li><svg aria-hidden="true"><use href="#i-bowl"/></svg><h3>At breakfast</h3><p>Spread on toast, or add to oats, yogurt or your breakfast bowl.</p></li></ul>
-    <div class="old"><div class="pic"><img src="pour.webp" width="1000" height="1000" loading="lazy" alt="Honey pouring into a glass jar"></div><div class="tx"><h2>How honey has always been used</h2><ul><li><h3>For cough and throat</h3><p>A spoonful in warm water or tea in the morning may help soothe the throat.</p></li><li><h3>For daily energy</h3><p>A natural source of energy and nutrients to keep you active and refreshed.</p></li><li><h3>For overall wellness</h3><p>Rich in natural goodness and antioxidants.</p></li></ul></div></div>
-    <div class="warn"><h3>Not a medicine, just traditional practice</h3><p>Honey is a natural food, not a treatment. For any health condition, please consult a doctor. Honey should not be given to infants under 1 year of age.</p></div>
-  </div>
+  <div class="wrap"><h2>Part of your daily routine</h2></div>
+  <div class="bar" tabindex="0" role="group" aria-label="Ways to use honey"><div><img src="table.webp" width="2640" height="1080" loading="lazy" decoding="async" alt="A wooden table with a glass of warm water under a honey dipper, a mango smoothie, a cup of herbal tea with mint, and a breakfast bowl with oats, fruit and honey"><ul class="day"><li><h3>With warm water</h3><p>Start your day with a spoon of honey in warm water for natural energy and mild cough comfort.</p></li><li><h3>In smoothies</h3><p>Add to smoothies for natural sweetness, nutrients and energy.</p></li><li><h3>With herbal tea</h3><p>Enhance the taste and benefits of your herbal teas.</p></li><li><h3>At breakfast</h3><p>Spread on toast, or add to oats, yogurt or your breakfast bowl.</p></li></ul></div></div>
+  <div class="old"><div class="tx"><h2>How honey has always been used</h2><ul><li><h3>For cough and throat</h3><p>A spoonful in warm water or tea in the morning may help soothe the throat.</p></li><li><h3>For daily energy</h3><p>A natural source of energy and nutrients to keep you active and refreshed.</p></li><li><h3>For overall wellness</h3><p>Rich in natural goodness and antioxidants.</p></li></ul><div class="warn"><h3>Not a medicine, just traditional practice</h3><p>Honey is a natural food, not a treatment. For any health condition, please consult a doctor. Honey should not be given to infants under 1 year of age.</p></div></div><div class="pic"><img src="pour.webp" width="1000" height="1000" loading="lazy" decoding="async" alt="Honey pouring into a glass jar"></div></div>
 </section>
 
 <section id="faq">
-  <div class="wrap know">
-    <div>
+  <div class="ask">
       <h2>Common questions</h2>
       <details><summary>What is Kikar honey?</summary><p>Honey made by bees from the nectar of Kikar (Babool / Acacia) flowers. Beevora Kikar Honey is sourced from the forests of India.</p></details>
       <details><summary>Is anything added to it?</summary><p>No. The only ingredient is natural Kikar honey: no additives, no preservatives, no sugar syrup, no colour or flavour.</p></details>
@@ -380,8 +394,8 @@ footer{background:linear-gradient(#12693c,#0b3a23);color:var(--on-soft);padding:
       <details><summary>How should I store it?</summary><p>Keep the lid tightly closed, away from moisture and direct sunlight, and always use a clean, dry spoon. Stored this way, honey keeps for a very long time.</p></details>
       <details><summary>Can I see the lab test report?</summary><p>Yes. <a data-wa="Hello, please share the lab test report for Beevora Kikar Honey." href="#packs">Message us on WhatsApp</a> and we will share it.</p></details>
       <details><summary>How do I place an order?</summary><p>Use the <a href="#packs">order form</a> or any WhatsApp button. We will reply with the price and delivery charges for your city and confirm your order on chat.</p></details>
-    </div>
-    <div id="nutrition"><img src="jar.webp" alt="" loading="lazy">
+  </div>
+  <div id="nutrition">
       <h2>What’s in 100 g</h2>
       <table><caption>Approximate values per 100 g</caption><tbody>
         <tr><th scope="row">Energy</th><td>320 kcal</td></tr>
@@ -395,7 +409,7 @@ footer{background:linear-gradient(#12693c,#0b3a23);color:var(--on-soft);padding:
         <tr><th scope="row">Cholesterol</th><td>0.0 mg</td></tr>
       </tbody></table>
     </div>
-  </div>
+  
 </section>
 </main>
 
@@ -540,13 +554,15 @@ let lw = 0; const relayout = () => { if (innerWidth !== lw || !matchMedia("(poin
 addEventListener("resize", relayout); relayout(); cur = goal();
 
 /* ---------- the jar you can turn ---------- */
-{ const tc = $("#tc"), tx = tc.getContext("2d"), tr = $("#tr"), im = []; let want = 0, x0 = 0, v0 = 0;
-  const show = () => { let i = want; for (let d = 0; d < 48 && !im[i]?.complete; d++) i = (want + d) % 48; if (im[i]?.complete) tx.drawImage(im[i], 0, 0); };
-  window.turnFrames = d => { for (const i in d) { const m = new Image(); m.onload = () => { im[i] = m; if (+i === want || !im[want]) show(); }; m.src = "data:image/webp;base64," + d[i]; } };
-  tr.addEventListener("input", () => { want = +tr.value; show(); });
+{ const tc = $("#tc"), tx = tc.getContext("2d"), tr = $("#tr"), im = []; let want = 0, pos = 0, at = -1, on = false, x0 = 0, v0 = 0;
+  const show = () => { const p = (Math.round(pos) % 48 + 48) % 48; let i = p; for (let d = 1; d < 48 && !im[i]; d++) i = (p + d) % 48; if (im[i] && i !== at) { at = i; tc.style.background = "none"; tx.clearRect(0, 0, 720, 1080); tx.drawImage(im[i], 0, 0); } };
+  const turn = () => { const d = want - pos; pos = reduce || Math.abs(d) < .05 ? want : pos + d * .2; show(); on = pos !== want; if (on) requestAnimationFrame(turn); };   // follows the hand softly instead of jumping
+  const to = v => { want = v; if (!on) { on = true; requestAnimationFrame(turn); } };
+  window.turnFrames = async d => { for (const i in d) { const m = new Image(); m.src = "data:image/webp;base64," + d[i]; try { await m.decode(); im[i] = m; if (!on) show(); } catch {} } };   // one after the other, so the page never waits for them
+  tr.addEventListener("input", () => { let v = +tr.value; while (v - pos > 24) v -= 48; while (pos - v > 24) v += 48; to(v); });
   tc.addEventListener("pointerdown", e => { x0 = e.clientX; v0 = want; tc.setPointerCapture(e.pointerId); });
-  tc.addEventListener("pointermove", e => { if (!tc.hasPointerCapture(e.pointerId)) return; want = ((v0 + Math.round((e.clientX - x0) / 9)) % 48 + 48) % 48; tr.value = want; show(); });
-  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); for (const n of [1, 2]) { const s = document.createElement("script"); s.src = `turn-${n}.js`; document.head.append(s); } } }, { rootMargin: "1200px" }).observe(tc); }
+  tc.addEventListener("pointermove", e => { if (!tc.hasPointerCapture(e.pointerId)) return; to(v0 + (e.clientX - x0) / 9); tr.value = (Math.round(want) % 48 + 48) % 48; });
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); for (const n of [1, 2]) { const s = document.createElement("script"); s.src = `jar-${n}.js`; document.head.append(s); } } }, { rootMargin: "1200px" }).observe(tc); }
 
 </script>
 </body>
