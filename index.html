@@ -475,12 +475,16 @@ function camAt(T) {
 }
 const film = $("#film"), stage = $(".stage"), cv = $("#cv"), cx = cv.getContext("2d", { alpha: false }), says = $$(".say").map(e => [e, ...e.dataset.t.split(" ").map(Number)]);
 const BGS = /*BGS*/[[0, 228, 240, 191], [10, 232, 240, 189], [20, 236, 240, 184], [30, 241, 237, 177], [40, 246, 226, 159], [50, 247, 223, 149], [60, 248, 217, 133], [100, 248, 218, 133]]/**/;
-let S, box, cur = 0, dir = 1, moved = 0, last = 0, waiting = [], running = false, ready = false;
+let S, box, cur = 0, dir = 1, moved = 0, last = 0, waiting = new Set(), art = 0, running = false, ready = false;
 
 const quiet = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 700 }) : setTimeout(f, 120);
+const passed = () => scrollY > film.offsetTop + film.offsetHeight;
+const flush = () => { const w = [...waiting]; waiting.clear(); w.forEach(loadPack); };
+const loadArt = () => { art = 1; const now = i => { i.loading = "eager"; return i.decode().catch(() => 0); }; Promise.all($$("#packs img,#purity img,#origin img,.bar img,.old img").map(now)).then(() => { art = 2; if (!thrifty) $$("main img[loading=lazy]").forEach(now); flush(); }); };   // the large pictures further down come before the fine film frames
 function loadPack(s) {                                        // coarse pass first, then the frames in between
   const max = thrifty ? s.coarse : s.packs; if (s.next > max) return;
-  if (s.next > s.coarse && !moved) { waiting.push(s); return; }   // the fine frames wait until somebody really scrolls
+  if (s.next > s.coarse && !art) loadArt();
+  if (passed() || (s.next > s.coarse && (!moved || art < 2))) { waiting.add(s); return; }   // the fine frames wait until somebody really scrolls, and stop once the film is behind
   if (s.next > s.coarse && s.fine++) { s.fine--; return; }         // and then come one by one, in quiet moments, so scrolling stays smooth
   const e = document.createElement("script"); e.src = `${s === SETS.land ? "film" : "phone"}-${s.next}.js`; const n = s.next++, fine = n > s.coarse; e.onload = e.onerror = () => { e.remove(); if (fine) { s.fine--; quiet(() => loadPack(s)); } else { loadPack(s); if (!n) loadPack(s); } }; document.head.append(e);
 }
@@ -528,8 +532,7 @@ function tick(ts) {
   running = Math.abs(goal() - cur) > .51 || ts - moved < 220 || cur % 1 !== 0; if (running) requestAnimationFrame(tick);
 }
 function wake() { if (!running && S) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
-addEventListener("scroll", () => { moved = performance.now(); wake(); waiting.splice(0).forEach(loadPack); }, { passive: true });
-addEventListener("scroll", () => { if (!thrifty) $$("main img[loading]").forEach((i, n) => setTimeout(() => i.loading = "eager", 1500 + n * 150)); }, { passive: true, once: true });   // pictures further down are ready before the visitor gets there
+addEventListener("scroll", () => { moved = performance.now(); wake(); if (waiting.size && !passed()) flush(); if (!art && scrollY > film.offsetTop + film.offsetHeight * .55) loadArt(); }, { passive: true });
 /* a mouse wheel moves in hard clicks; this turns them into one long glide for the whole page. Touch, keys, links and the scrollbar stay the browser's own. */
 { let y = 0, to = 0, on = false, t0 = 0;
   const step = t => {
@@ -562,7 +565,7 @@ addEventListener("resize", relayout); relayout(); cur = goal();
   tr.addEventListener("input", () => { let v = +tr.value; while (v - pos > 24) v -= 48; while (pos - v > 24) v += 48; to(v); });
   tc.addEventListener("pointerdown", e => { x0 = e.clientX; v0 = want; tc.setPointerCapture(e.pointerId); });
   tc.addEventListener("pointermove", e => { if (!tc.hasPointerCapture(e.pointerId)) return; to(v0 + (e.clientX - x0) / 9); tr.value = (Math.round(want) % 48 + 48) % 48; });
-  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); for (const n of [1, 2]) { const s = document.createElement("script"); s.src = `jar-${n}.js`; document.head.append(s); } } }, { rootMargin: "1200px" }).observe(tc); }
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); const get = n => { const s = document.createElement("script"); s.src = `jar-${n}.js`; s.fetchPriority = "low"; if (n < 2) s.onload = () => get(2); document.head.append(s); }, go = () => art === 2 ? get(1) : (art || loadArt(), setTimeout(go, 300)); go(); } }, { rootMargin: "200px" }).observe(tc); }
 
 </script>
 </body>
