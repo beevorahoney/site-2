@@ -445,8 +445,9 @@ $("#yr").textContent = new Date().getFullYear();
 const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches, thrifty = navigator.connection?.saveData;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, ss = (x, a, b) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const SETS = { land: { n: 180, w: 1920, h: 1080, coarse: 4, packs: 16 }, port: { n: 120, w: 1080, h: 2268, coarse: 3, packs: 11 } };   // same numbers as work/build.py
-for (const s of Object.values(SETS)) Object.assign(s, { raw: [], bmp: new Map(), busy: new Set(), next: 1, fine: 0 });
+for (const s of Object.values(SETS)) Object.assign(s, { raw: [], bmp: new Map(), busy: new Set(), quick: {}, low: new Set(), next: 0, fine: 0 });
 window.filmFrames = (set, d) => { Object.assign(SETS[set].raw, d); wake(); };
+window.filmQuick = (set, d) => { SETS[set].quick = d; wake(); };   // light copies of every 8th frame: the film answers at once, HD takes over as it arrives
 
 /* the same camera path the frames were rendered with: time, look-at x and z, distance */
 const CAM = [[0, 2.55, 10.8, 6], [16, 2.55, 10.84, 4.2], [30, .55, 7.75, 8.6], [41, .12, 6.75, 5.6], [46, 0, 6, 6.4], [55, 0, 1.75, 10.9], [80, 0, 1.46, 10.6], [100, 0, 1.42, 10.3]];
@@ -467,28 +468,34 @@ function loadPack(s) {                                        // coarse pass fir
   const max = thrifty ? s.coarse : s.packs; if (s.next > max) return;
   if (s.next > s.coarse && !moved) { waiting.push(s); return; }   // the fine frames wait until somebody really scrolls
   if (s.next > s.coarse && s.fine++) { s.fine--; return; }         // and then come one by one, in quiet moments, so scrolling stays smooth
-  const e = document.createElement("script"); e.src = `${s === SETS.land ? "film" : "phone"}-${s.next++}.js`; const fine = s.next - 1 > s.coarse; e.onload = e.onerror = () => { e.remove(); if (fine) { s.fine--; quiet(() => loadPack(s)); } else loadPack(s); }; document.head.append(e);
+  const e = document.createElement("script"); e.src = `${s === SETS.land ? "film" : "phone"}-${s.next}.js`; const n = s.next++, fine = n > s.coarse; e.onload = e.onerror = () => { e.remove(); if (fine) { s.fine--; quiet(() => loadPack(s)); } else { loadPack(s); if (!n) loadPack(s); } }; document.head.append(e);
 }
 function decode() {                                           // keep only the frames around the visitor decoded
   if (S.busy.size > 2) return; const at = Math.round(cur); let pick = -1;
-  for (let d = 0; d <= 9 && pick < 0; d++) for (const i of d < 5 ? [at + d * dir, at - d * dir] : [at + d * dir]) if (S.raw[i] && !S.bmp.has(i) && !S.busy.has(i)) { pick = i; break; }
+  for (let d = 0; d <= 9 && pick < 0; d++) for (const i of d < 5 ? [at + d * dir, at - d * dir] : [at + d * dir]) if ((S.raw[i] ? !S.bmp.has(i) || S.low.has(i) : S.quick[i] && !S.bmp.has(i)) && !S.busy.has(i)) { pick = i; break; }
   if (pick < 0) return;
-  const s = S, i = pick; s.busy.add(i);
-  fetch("data:image/webp;base64," + s.raw[i]).then(r => r.blob()).then(createImageBitmap).then(b => {
-    s.bmp.set(i, b); for (const [k, v] of s.bmp) if (Math.abs(k - cur) > 12) { v.close(); s.bmp.delete(k); }
-  }).catch(() => { delete s.raw[i]; }).finally(() => { s.busy.delete(i); wake(); });
+  const s = S, i = pick, hd = !!s.raw[i]; s.busy.add(i);
+  fetch("data:image/webp;base64," + (s.raw[i] || s.quick[i])).then(r => r.blob()).then(createImageBitmap).then(b => {
+    s.bmp.get(i)?.close(); s.bmp.set(i, b); hd ? s.low.delete(i) : s.low.add(i); for (const [k, v] of s.bmp) if (Math.abs(k - cur) > 12) { v.close(); s.bmp.delete(k); }
+  }).catch(() => { delete (hd ? s.raw : s.quick)[i]; }).finally(() => { s.busy.delete(i); wake(); });
   decode();
 }
-function draw() {
-  let k = -1, dist = 1e9; for (const i of S.bmp.keys()) { const d = Math.abs(i - cur); if (d < dist) { dist = d; k = i; } }
-  if (k < 0) return;
-  const im = S.bmp.get(k), { x, y, k: z } = box, W = S.w * z, H = S.h * z;
-  cx.drawImage(im, x, y, W, H);
-  if (dist > .004 && dist < .8 && !reduce) {
+function shot(k, alpha) {                                     // frame k, moved to where the camera is right now
+  const im = S.bmp.get(k), { x, y, k: z } = box, W = S.w * z, H = S.h * z, d = Math.abs(k - cur); cx.globalAlpha = alpha;
+  if (alpha === 1) cx.drawImage(im, x, y, W, H);
+  if (d > .004 && !reduce) {
     const a = camAt(k / S.n * 100), b = camAt(cur / S.n * 100), s = a[2] / b[2], px = H / (.405 * b[2]);
     const px0 = x + (S === SETS.land ? .5 * W + .3 * H : .5 * W), py0 = y + (S === SETS.land ? .5 : .335) * H;   // where the camera's target sits in the picture
     cx.drawImage(im, px0 + (x - px0) * s - (b[0] - a[0]) * px, py0 + (y - py0) * s + (b[1] - a[1]) * px, W * s, H * s);
-  }
+  } else if (alpha < 1) cx.drawImage(im, x, y, W, H);
+  cx.globalAlpha = 1;
+}
+function draw() {                                             // the frame before and the frame after melt into each other, so nothing steps
+  let lo = -1, hi = 1e9; for (const i of S.bmp.keys()) { if (i <= cur && i > lo) lo = i; if (i > cur && i < hi) hi = i; }
+  if (lo < 0 && hi > 1e8) return;
+  if (lo < 0 || hi > 1e8 || hi - lo > 8 || reduce) shot(lo < 0 || hi - cur < cur - lo ? hi : lo, 1);
+  else { const T = cur / S.n * 100, m = .4 - .38 * ss(T, 13, 17) * (1 - ss(T, 31, 35)), w = ss((cur - lo) / (hi - lo), .5 - m, .5 + m);   // hardly any melting while a bee flies past: it would look see-through
+    if (w < 1) shot(lo, 1); if (w > 0) shot(hi, w); }
   if (!ready) { ready = true; cv.style.visibility = "visible"; $(".first").style.visibility = "hidden"; }
 }
 const goal = () => clamp((scrollY - film.offsetTop) / (film.offsetHeight - 2 * stage.clientHeight) / .97) * S.n;
@@ -502,23 +509,35 @@ function tick(ts) {
   const dt = Math.min(50, ts - last || 16); last = ts;
   let g = goal(); if (ts - moved > 140) g = Math.round(g);    // at rest, settle on a real rendered frame
   const d = g - cur; if (Math.abs(d) > .01) dir = Math.sign(d);
-  cur = reduce || Math.abs(d) < .01 ? g : cur + d * (1 - Math.exp(-dt / 95));
-  decode(); render();
+  cur = reduce || Math.abs(d) < .01 ? g : cur + d * (1 - Math.exp(-dt / 80));
+  if (scrollY < film.offsetTop + film.offsetHeight) { decode(); render(); }   // no film work once it is off the screen
   running = Math.abs(goal() - cur) > .51 || ts - moved < 220 || cur % 1 !== 0; if (running) requestAnimationFrame(tick);
 }
 function wake() { if (!running && S) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
 addEventListener("scroll", () => { moved = performance.now(); wake(); waiting.splice(0).forEach(loadPack); }, { passive: true });
 addEventListener("scroll", () => { if (!thrifty) $$("main img[loading]").forEach((i, n) => setTimeout(() => i.loading = "eager", 1500 + n * 150)); }, { passive: true, once: true });   // pictures further down are ready before the visitor gets there
+/* a mouse wheel moves in hard clicks; this turns them into one long glide for the whole page. Touch, keys, links and the scrollbar stay the browser's own. */
+{ let y = 0, to = 0, on = false, t0 = 0;
+  const step = t => {
+    if (Math.abs(scrollY - y) > 3) { on = false; return; }      // something else moved the page: let go
+    y += (to - y) * (1 - Math.exp(-Math.min(50, t - t0 || 16) / 130)); t0 = t; if (Math.abs(to - y) < .6) { y = to; on = false; }
+    scrollTo({ top: y, behavior: "instant" }); y = Math.abs(scrollY - y) < 1.5 ? y : scrollY; if (on) requestAnimationFrame(step);
+  };
+  if (!reduce) addEventListener("wheel", e => {
+    if (e.ctrlKey || e.shiftKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.documentElement.classList.contains("locked") || e.target.closest?.("textarea,select,dialog")) return;
+    e.preventDefault(); if (!on) y = to = scrollY;
+    to = clamp(to + e.deltaY * [1, 33, innerHeight][e.deltaMode], 0, document.documentElement.scrollHeight - innerHeight);
+    if (!on) { on = true; t0 = 0; requestAnimationFrame(step); }
+  }, { passive: false }); }
 function layout() {
   const w = stage.clientWidth, h = stage.clientHeight, s = w / h < .95 ? SETS.port : SETS.land;
-  if (s !== S) { const p = S ? cur / S.n : 0; if (S) { S.bmp.forEach(b => b.close()); S.bmp.clear(); } S = s; cur = p * S.n; ready = false; cv.style.visibility = "hidden"; $(".first").style.visibility = p < .03 ? "visible" : "hidden"; if (s.next === 1 && document.readyState === "complete") { loadPack(s); loadPack(s); } }
+  if (s !== S) { const p = S ? cur / S.n : 0; if (S) { S.bmp.forEach(b => b.close()); S.bmp.clear(); } S = s; cur = p * S.n; ready = false; cv.style.visibility = "hidden"; $(".first").style.visibility = p < .03 ? "visible" : "hidden"; if (!s.next) loadPack(s); }
   const dpr = Math.max(1, Math.min(devicePixelRatio || 1, Math.max(1, S.w / w))); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cx.imageSmoothingQuality = "high";
   const k = Math.max(cv.width / S.w, cv.height / S.h); box = { k, x: (cv.width - S.w * k) * (S === SETS.land ? .66 : .5), y: (cv.height - S.h * k) * (S === SETS.land ? .25 : 0) };
   render(); wake();
 }
 let lw = 0; const relayout = () => { if (innerWidth !== lw || !matchMedia("(pointer:coarse)").matches) { lw = innerWidth; layout(); } };   // a phone's address bar must not make the picture jump
 addEventListener("resize", relayout); relayout(); cur = goal();
-const start = () => { loadPack(S); loadPack(S); }; if (document.readyState === "complete") start(); else addEventListener("load", start);
 
 /* ---------- the jar you can turn ---------- */
 { const tc = $("#tc"), tx = tc.getContext("2d"), tr = $("#tr"), im = []; let want = 0, x0 = 0, v0 = 0;
